@@ -7,7 +7,7 @@
 + Uses system fonts and a monochrome color palette by default.
 + Supports system-aware light and dark themes and explicitly themed subtrees.
 + Provides reusable panels, notes, previews, badges, toolbars and form fields.
-+ Builds responsive layouts with [CSS Grid](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_grid_layout), Flexbox and intrinsic sizing.
++ Builds responsive layouts with [CSS Grid](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_grid_layout), [Flexbox](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Flexible_box_layout) and intrinsic sizing.
 + Styles native selections, disclosures, radio-based tabs, dialogs and popovers.
 + Progressively enhances automatically growing textareas, customizable selects, anchored popovers and transitions in supporting browsers.
 + Provides opt-in classes for spacing, alignment, typography, overflow and visibility.
