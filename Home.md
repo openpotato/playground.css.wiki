@@ -42,8 +42,7 @@ Open `index.html` in your browser. The stylesheet does not require an installati
 For a published release, use a versioned [jsDelivr](https://www.jsdelivr.com/) URL:
 
 ``` html
-<link rel="stylesheet"
-      href="https://cdn.jsdelivr.net/gh/openpotato/playground.css@v003.1/playground.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/openpotato/playground.css@v003.1/playground.min.css">
 ```
 
 Replace the tag with the desired published version. Pin a specific release so that later commits do not unexpectedly change your application's appearance.
@@ -202,5 +201,5 @@ Playground.css builds on native web platform specifications and established acce
 
 ## Releases
 
-+ [GitHub Releases](https://github.com/openpotato/playground.css/releases).
++ [GitHub Releases](https://github.com/openpotato/playground.css/releases)
 + [Changelog](https://github.com/openpotato/playground.css/blob/develop/CHANGELOG.md)
