@@ -25,6 +25,16 @@ Use maintained versions of Chromium-based browsers, Firefox and Safari as your s
 
 A progressive enhancement adds functionality or improved presentation when the browser supports the corresponding feature. The fallback is usually a native browser control or simpler CSS declaration.
 
+### Theme switch and selection controls
+
+The CSS-only theme switch relies on `:has()`. If that selector is unavailable, the switch is hidden and the system color scheme remains active. An explicit `data-theme` attribute can still select a scheme in browsers supporting the color baseline.
+
+Ordinary native radio buttons and checkboxes remain visible in choice labels and selection lists. Enhanced backgrounds and hover feedback reflect their native states; selection does not depend on CSS-generated indicators. Focus follows the browser's `:focus-visible` heuristic. Some WebKit versions can stop matching it when arrow keys change the selected radio; the checked indicator remains visible.
+
+### Date and time controls
+
+A feature-gated WebKit sizing adjustment for iOS removes button-style appearance from date/time-family inputs so they can fit the available field width. Their native pickers remain available. Test date, time and other date-family inputs on physical iPhone Safari with both narrow panels and larger text settings.
+
 ### Automatically growing textareas
 
 The `pg-autosize` class uses `field-sizing: content` within a CSS feature query. Supporting browsers allow the textarea to grow with its text within the stylesheet's minimum and maximum constraints.
@@ -63,7 +73,7 @@ Without the enhancement, the details element continues to open and close nativel
 
 Playground.css styles native `dialog` elements and HTML popovers. The browser provides their interactive behavior.
 
-For modal dialogs, the widely used JavaScript method `showModal()` is an alternative to the newer declarative button `commandfor` and `command` attributes. For popovers, native `popovertarget` or the supported popover methods operate the element. CSS alone cannot create a substitute for an unsupported native HTML API.
+For modal dialogs, the widely used JavaScript method `showModal()` is an alternative to the newer declarative button `commandfor` and `command` attributes. For popovers, native `popovertarget` or the supported popover methods operate the element. CSS alone cannot create a substitute for an unsupported native HTML API. If the browser does not support the `:popover-open` selector, the stylesheet hides popover surfaces and their declarative invokers. An unsupported modal invoker command still needs a suitable application-level alternative or a documented browser requirement.
 
 Adding `pg-popover-anchor` to the popover enables positioning relative to the invoker when the browser supports the required CSS anchor-positioning properties. Without them, the popover uses its normal centered styling. Supporting browsers can attempt alternative positions to avoid overflowing the available viewport.
 
@@ -82,7 +92,7 @@ Property or selector | Enhancement | Behavior without support
 `text-wrap: balance` | More balanced heading line breaks. | Normal wrapping.
 `text-wrap: pretty` | Improved prose wrapping when requested. | Normal wrapping.
 `scrollbar-gutter: stable` | Reserves classic scrollbar gutter space. | Browser's ordinary scrollbar behavior.
-`:user-invalid` | Invalid field styling tied to user interaction. | Native validity behavior remains; unsupported selectors can also prevent the corresponding CSS rule from applying.
+`:user-invalid` | Invalid field styling tied to user interaction. | Native validity behavior remains. The forgiving selector list keeps the `aria-invalid="true"` styling independent of support for `:user-invalid`.
 
 There is no general compatibility polyfill included. Check the browser compatibility information linked from the relevant documentation for your exact deployment targets.
 
@@ -118,12 +128,12 @@ Area | What to check
 ---- | -------------
 Baseline | Text, links, controls, tables, panels and page layout.
 Themes | System preference, explicit light/dark mode and locally themed sections.
-Forms | Focus, disabled state, validation, textarea resize, native and customized selects.
-Responsive design | Narrow and wide containers, wrapping, grids, zoom and long content.
+Forms | Keyboard vs. pointer focus, visible radio and checkbox indicators, selection descriptions, disabled state, validation, textarea resize, code pane scrolling, native and customized selects, date/time sizing.
+Responsive design | Narrow and wide containers, wrapping, master–detail and statistics grids, RTL, zoom and increased font size, long labels and media placeholders.
 Overlays | Native invocation, close behavior, keyboard focus, anchor placement and fallback.
 Accessibility | Keyboard navigation, forced colors, reduced motion and assistive technology.
 Distribution | Both original and minified stylesheets load and display correctly.
 
 Test with mouse, keyboard and touch where applicable. Native selects, date inputs, color pickers and file-selection dialogs may look and behave differently across platforms. That variation is expected: Playground.css intentionally preserves native interactions.
 
-The project build generates a minified stylesheet and verifies the release artifacts. It does not currently include an automated cross-browser test suite. For an application-specific compatibility promise, maintain and execute your own browser and device test plan.
+The project build generates a minified stylesheet and verifies the release artifacts. The static GitHub Pages distribution includes the showcase, stylesheet files and `llms.txt`. The repository does not ship an automated cross-browser test suite. For an application-specific compatibility promise, maintain and execute your own browser and device test plan.

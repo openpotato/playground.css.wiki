@@ -76,7 +76,7 @@ Disclosure summary | Enter or Space to toggle open state.
 Modal dialog | Native modal focus behavior; Escape normally requests closure.
 Popover | Native invoker and dismissal behavior, depending on popover mode.
 
-Exact keys and focus behavior can vary by browser, operating system and assistive technology. Verify them in your supported environments.
+Exact keys and focus behavior can vary by browser, operating system and assistive technology. Visible native radios and checkboxes use `:focus-visible`, so a mouse or touch selection normally shows only the native checked indicator. Some WebKit versions also stop matching `:focus-visible` when arrow keys move between radios; the checked indicator remains visible as the selection follows focus. The theme switch and tabs retain explicit visible-label focus styling for their hidden native radios. Verify keyboard and pointer behavior in your supported environments.
 
 Do not remove outlines using `outline: none` unless an equally visible replacement is provided. Avoid positive tabindex values: put interactive elements in the DOM in a logical reading order. Visual changes to flex or grid ordering do not necessarily change keyboard navigation.
 
@@ -93,7 +93,7 @@ Every control that accepts input needs a label that explains what the user shoul
 </div>
 ```
 
-A placeholder can show an example, but it does not replace the label. Use fieldsets and legends to describe groups of radio buttons or checkboxes.
+A placeholder can show an example, but it does not replace the label. Use fieldsets and legends to describe groups of radio buttons or checkboxes. This also applies when the controls are styled as a `pg-selection-list`. Preserve the native radio or checkbox indicator, and use `aria-describedby` to associate an optional secondary description with the control. If needed, use `aria-labelledby` to identify only the title as its accessible name; see [Form Controls](Form-Controls#optional-secondary-descriptions).
 
 For an error produced by application validation, provide both a visual and a textual indication:
 
@@ -173,7 +173,7 @@ When the browser reports `prefers-contrast: more`, the stylesheet strengthens th
 
 ### Forced colors
 
-In a forced-colors environment, the browser may replace author colors with the user's system colors. Playground.css provides targeted adjustments for focus rings, buttons, panels, notes, selected theme controls, tabs, skip navigation and select indicators.
+In a forced-colors environment, the browser may replace author colors with the user's system colors. Playground.css provides targeted adjustments for focus rings, buttons, panels, notes, badges, selected theme controls, selection lists, tabs, skip navigation and select indicators. Native choice indicators remain visible; selected theme controls and toggle buttons use additional visible state cues. Checkerboard artwork is removed in forced-colors mode.
 
 Avoid globally disabling forced-color adjustments. Do not rely solely on a background color to communicate selection or state. Test whether boundaries and focus remain visible.
 
@@ -203,7 +203,7 @@ When choosing new colors, verify contrast for normal and muted text, interactive
 
 ## Communicate application results
 
-A tool that processes data should make success, failure and progress clear. A status region can announce a short message without moving keyboard focus.
+A tool that processes data should make success, failure and progress clear. Use a meaningful label with the theme-aware success, error, warning or information note, badge or text variant (see [Components](Components#status-colors)). Styling a message does not create an accessible announcement. A status region can announce a short message without moving keyboard focus.
 
 ``` html
 <p id="status" role="status">Ready.</p>

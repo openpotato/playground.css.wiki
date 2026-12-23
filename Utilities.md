@@ -96,6 +96,26 @@ Class | CSS value of align-items
 `pg-align-end` | `flex-end`
 `pg-align-stretch` | `stretch`
 
+### Align an individual item
+
+Apply these utilities to a direct child of a flex or grid layout. They override that item's default alignment without changing the container.
+
+Class | CSS value of align-self
+----- | -----------------------
+`pg-self-start` | `flex-start`
+`pg-self-center` | `center`
+`pg-self-end` | `flex-end`
+`pg-self-stretch` | `stretch`
+
+``` html
+<div class="pg-stack pg-gap-2">
+  <span class="pg-badge pg-self-start">Start</span>
+  <span class="pg-badge pg-self-center">Center</span>
+  <span class="pg-badge pg-self-end">End</span>
+  <div class="pg-surface-muted pg-p-2 pg-self-stretch">Stretch</div>
+</div>
+```
+
 ### Justify content
 
 Class | CSS value of justify-content
@@ -177,25 +197,46 @@ Class | Effect
 `pg-text-start` | Aligns text to the inline start.
 `pg-text-center` | Centers text.
 `pg-text-end` | Aligns text to the inline end.
-`pg-text-pretty` | Requests more balanced line endings using `text-wrap: pretty`.
+`pg-text-pretty` | Requests improved prose wrapping using `text-wrap: pretty`.
+`pg-text-pre` | Preserves whitespace and prevents soft line wrapping.
+`pg-text-pre-wrap` | Preserves whitespace and permits wrapping, including long unbroken values.
 `pg-text-sm` | Sets font size to `0.875rem`.
 `pg-text-base` | Sets font size to `1rem`.
 `pg-text-lg` | Sets font size to `1.125rem`.
 `pg-bold` | Sets font weight to 650.
-`pg-mono` | Uses the monospace font token with size `0.875em`.
-`pg-muted` | Uses the muted foreground token and size `0.875rem`.
+`pg-mono` | Changes only the font family to the monospace token.
+`pg-muted` | Changes only the foreground color to the muted token.
+`pg-text-success` | Uses the theme-aware success foreground.
+`pg-text-error` | Uses the theme-aware error foreground.
+`pg-text-warning` | Uses the theme-aware warning foreground.
+`pg-text-info` | Uses the theme-aware information foreground.
 
 ``` html
 <div class="pg-stack pg-gap-1">
   <p class="pg-bold">Encoding</p>
   <p class="pg-mono">UTF-8</p>
-  <p class="pg-muted">Unicode encoding</p>
+  <p class="pg-muted pg-text-sm">Unicode encoding</p>
 </div>
 ```
 
 Prefer semantic elements when the meaning matters: use headings for document structure, `strong` for importance, and `code` for source code. Typography utilities change presentation, not semantics.
 
-The muted utility changes both color and font size. It is not intended for essential error messages or for conveying information by color alone.
+The muted and monospace utilities are independent of text size. Combine them with `pg-text-sm`, `pg-text-base` or `pg-text-lg` when a different size is needed. Use descriptive words with the status colors; do not convey success, error, warning or information by color alone.
+
+### Whitespace and wrapping
+
+``` html
+<pre class="pg-text-pre" tabindex="0" role="group"
+     aria-label="Unwrapped XML"><code>&lt;library&gt;
+  &lt;book id="2" lang="en"&gt;Modern Web Tools&lt;/book&gt;
+&lt;/library&gt;</code></pre>
+
+<pre class="pg-text-pre-wrap"><code>&lt;library&gt;
+  &lt;book id="2" lang="en"&gt;Modern Web Tools&lt;/book&gt;
+&lt;/library&gt;</code></pre>
+```
+
+Both modes preserve indentation and line breaks. The unwrapped form relies on a scrollable container for lines wider than the available width; the wrapped form can break long tokens. For bounded code panes, see [Form Controls](Form-Controls#bounded-code-editor-and-output).
 
 ## Borders and surfaces
 
@@ -207,6 +248,7 @@ Class | Effect
 `pg-rounded-0` | Removes the corner radius.
 `pg-surface` | Paints the normal surface background.
 `pg-surface-muted` | Paints the muted surface background.
+`pg-checkerboard` | Paints a theme-aware checkerboard for transparent media; the pattern is removed in forced-colors mode.
 
 ``` html
 <div class="pg-surface-muted pg-border pg-rounded pg-p-3">
@@ -214,7 +256,7 @@ Class | Effect
 </div>
 ```
 
-These classes only apply the named CSS properties. They do not automatically add the full appearance of `pg-panel`, including its padding and shadow.
+These classes only apply their named visual treatment. They do not automatically add the full appearance of `pg-panel`, including its padding and shadow. Use `pg-checkerboard` with `pg-preview-media` when inspecting transparency, and override `--pg-checkerboard-size` to change the pattern size. See [Components](Components#media-preview).
 
 ## Spacing
 

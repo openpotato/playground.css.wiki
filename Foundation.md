@@ -162,7 +162,7 @@ Choose the heading level according to document structure, not the desired font s
 
 Headings, paragraphs, lists, quotations, figures and preformatted blocks have a shared trailing block margin of `0.8em`. This margin is based on the element's own font size.
 
-Several layout classes reset the block margins of direct children so their own gap controls spacing. For example:
+Several layout classes reset the block margins of direct children so their own gap controls spacing. Native dialogs and popovers are excluded from these resets to preserve their native overlay positioning. For example:
 
 ``` html
 <div class="pg-stack pg-gap-2">
@@ -276,7 +276,7 @@ If the displayed text contains HTML or XML, encode literal markup characters bef
 
 When inserting output from JavaScript, assign it to `textContent`, not `innerHTML`. This preserves it as text rather than interpreting it as HTML.
 
-The optional `tabindex="0"` makes a preformatted scroll region reachable by keyboard. Use it when the content can exceed its available width or height.
+The optional `tabindex="0"` makes a preformatted scroll region reachable by keyboard. Use it when the content can exceed its available width or height, and give the region a meaningful accessible name (for example, `role="group" aria-label="XML source"`). Use `pg-text-pre` to explicitly preserve whitespace and prevent wrapping, or `pg-text-pre-wrap` when long lines should wrap while retaining indentation. For bounded input and output panes, see [Form Controls](Form-Controls#bounded-code-editor-and-output).
 
 ## Media
 
@@ -291,7 +291,7 @@ Images, videos, canvases, SVG elements and iframes are constrained to the availa
 
 Provide alternative text that explains what an informative image conveys. For a purely decorative image, use an empty alternative text. Provide captions or other alternatives for time-based media where appropriate.
 
-The stylesheet does not load or generate media. The image file, canvas drawing, SVG artwork or iframe source must be supplied by your application. For a bordered, centered media or output region, use `pg-preview` from [Components](Components).
+The stylesheet does not load or generate media. The image file, canvas drawing, SVG artwork or iframe source must be supplied by your application. For a bordered, centered output region, use `pg-preview`. Use `pg-preview-media` for media in an aspect-ratio frame and `pg-checkerboard` when transparency should be visible. See [Components](Components#media-preview).
 
 ## Theme and design tokens
 
@@ -321,7 +321,7 @@ Interactive controls retain their native behavior. The stylesheet uses `:focus-v
 </section>
 ```
 
-The default outline is two pixels wide with a three-pixel offset. Forced-colors mode uses the platform's Highlight color for the outline.
+The default outline is two pixels wide with a three-pixel offset. Visible native checkboxes and radio buttons use a two-pixel offset and the same `:focus-visible` heuristic, so pointer selection does not add a focus ring. The visually hidden radios in the theme switch and tabs display focus on their visible labels. Forced-colors mode uses the platform’s Highlight color for focus indications.
 
 A focus indicator is not merely decoration. Test that it is visible against the surrounding surface, is not clipped and remains visible after you customize the colors.
 

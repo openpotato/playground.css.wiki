@@ -1,14 +1,14 @@
 # Introduction
 
-**Playground.css** is a lightweight, dependency-free stylesheet for developer playgrounds and standalone web tools. It provides a neutral visual foundation, responsive layouts and native interactive elements without requiring a JavaScript framework.
+**Playground.css** is a lightweight, dependency-free stylesheet for developer playgrounds and standalone web tools. It provides a neutral visual foundation, responsive layouts and native interactive elements without requiring JavaScript.
 
 + Styles semantic HTML, including text, links, lists, forms and tables.
 + Organizes its CSS into four cascade layers: Foundation, Components, Layout and Utilities.
 + Uses system fonts and a monochrome color palette by default.
 + Supports system-aware light and dark themes and explicitly themed subtrees.
-+ Provides reusable panels, notes, previews, badges, toolbars and form fields.
++ Provides reusable panels, status notes and badges, code panes, media previews, toolbars and form fields.
 + Builds responsive layouts with [CSS Grid](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_grid_layout), [Flexbox](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Flexible_box_layout) and intrinsic sizing.
-+ Styles native selections, disclosures, radio-based tabs, dialogs and popovers.
++ Styles native selections with optional descriptions, disclosures, radio-based tabs, dialogs and popovers.
 + Progressively enhances automatically growing textareas, customizable selects, anchored popovers and transitions in supporting browsers.
 + Provides opt-in classes for spacing, alignment, typography, overflow and visibility.
 + Supports logical CSS properties, keyboard focus, forced colors, increased contrast and reduced motion.
@@ -42,7 +42,7 @@ Open `index.html` in your browser. The stylesheet does not require an installati
 For a published release, use a versioned [jsDelivr](https://www.jsdelivr.com/) URL:
 
 ``` html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/openpotato/playground.css@v0.0.2/playground.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/openpotato/playground.css@v0.0.3/playground.min.css">
 ```
 
 Replace the tag with the desired published version. Pin a specific release so that later commits do not unexpectedly change your application's appearance.
@@ -81,7 +81,7 @@ Create an HTML document containing a header, main content and footer. Use standa
         <label for="source">Source text</label>
         <textarea id="source" rows="5"></textarea>
       </div>
-      <p class="pg-muted">Enter the text you want to process.</p>
+      <p class="pg-muted pg-text-sm">Enter the text you want to process.</p>
     </section>
   </main>
 
@@ -92,14 +92,15 @@ Create an HTML document containing a header, main content and footer. Use standa
 </html>
 ```
 
-The document already has a themed background, centered page content, readable headings, a styled textarea and visible keyboard focus. The classes in this example provide three additional behaviors:
+The document already has a themed background, centered page content, readable headings, a styled textarea and visible keyboard focus. The classes in this example provide additional behaviors:
 
 | Class | Purpose |
 | --- | --- |
 | `pg-panel` | Adds a bordered surface with internal padding. |
 | `pg-stack` | Places direct children vertically with a consistent gap. |
 | `pg-field` | Groups a form label, its control and any supporting text. |
-| `pg-muted` | Styles secondary text with a muted color and smaller size. |
+| `pg-muted` | Applies the muted foreground color. |
+| `pg-text-sm` | Sets a smaller text size independently of color. |
 | `pg-text-center` | Centers text without requiring Flexbox. |
 | `pg-skip-link` | Allows keyboard users to jump to the main content. |
 
@@ -142,7 +143,7 @@ Use `light`, `dark` or `auto`. An explicit theme can also be applied to a nested
 
 The [interactive showcase](https://openpotato.github.io/playground.css/) demonstrates all four cascade layers and their most important features. It uses the same stylesheet shipped to consumers, without a separate component framework or a JavaScript runtime.
 
-Resize the browser window, change the theme, navigate by keyboard, edit native controls and open the popovers to explore how the styles work.
+Resize the browser window, change the theme, navigate by keyboard, use the native selection lists, compare the compact media previews and open popovers or dialogs where supported. The composed XML playground includes an editable sample and a static result; it does not parse the edited text.
 
 ## Understanding the architecture
 
@@ -172,11 +173,11 @@ This wiki is organized by functional area, with explanations, references and pra
 
 + [Foundation](Foundation): Understand the document defaults, typography, code samples, media and focus styling that apply without adding classes.
 
-+ [Components](Components): Work with panels, notes, badges, buttons, tables, tabs, disclosures, dialogs and popovers.
++ [Components](Components): Work with panels, status notes, badges, media previews, buttons, tables, tabs, disclosures, dialogs and popovers.
 
-+ [Form Controls](Form-Controls): Style native controls, arrange inputs, associate labels, provide descriptions and show validation errors.
++ [Form Controls](Form-Controls): Style native controls, code editors, selectable rows, descriptions and validation errors.
 
-+ [Layout](Layout): Compose page shells, vertical stacks, horizontal layouts, grids, split views, form fields and scroll containers.
++ [Layout](Layout): Compose page shells, stacks, grids, split and master–detail panes, statistics grids, form fields and scroll containers.
 
 + [Utilities](Utilities): Reference the configurable spacing scale, size, alignment, grid, typography, surface, visibility and container-query classes.
 
@@ -203,3 +204,4 @@ Playground.css builds on native web platform specifications and established acce
 
 + [GitHub Releases](https://github.com/openpotato/playground.css/releases)
 + [Changelog](https://github.com/openpotato/playground.css/blob/develop/CHANGELOG.md)
++ [LLM-oriented documentation index](https://openpotato.github.io/playground.css/llms.txt)

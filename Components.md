@@ -9,9 +9,12 @@ The library does not create component instances or maintain JavaScript component
 | Panel | `pg-panel` | Bordered surface for a group of content. |
 | Note | `pg-note` | Contextual information or explanation. |
 | Preview | `pg-preview` | Centered preview or output region. |
+| Media preview | `pg-preview-media`, `pg-checkerboard`, `pg-preview-placeholder` | Aspect-ratio frame for media or an empty state. |
 | Badge | `pg-badge` | Compact status or metadata label. |
 | Brand | `pg-brand` | Site identity or brand link. |
 | Form controls | Native inputs, selects, textareas and fieldsets | User input and selection. |
+| Selection list | `pg-selection-list`, `pg-choice` | Group of native radio or checkbox rows, or application-managed buttons. |
+| Code panes | `pg-code-editor`, `pg-code-output`, `pg-code-output-auto` | Bounded source editor and readable output. |
 | Theme switch | `pg-theme-switch` | Native radio group for choosing a color scheme. |
 | Button | Native button or `pg-button` | Action or button-styled navigation link. |
 | Secondary and quiet | `pg-secondary`, `pg-quiet` | Alternative button treatments. |
@@ -72,7 +75,29 @@ Use a note for supplementary instructions, contextual information or an explanat
 
 A note uses the muted surface color, a logical accent border on its inline-start edge and a smaller corner radius. The accent border follows the direction of the text.
 
-There are no built-in success, warning or danger variants. Add meaningful words and, if necessary, scoped color customizations instead of inventing modifier classes. A note does not automatically announce new content to a screen reader. For dynamically updated information, use an appropriate live region as described in [Accessibility](Accessibility).
+Use the status variants below for meaningful feedback. A note does not automatically announce new content to a screen reader. For dynamically updated information, use an appropriate live region as described in [Accessibility](Accessibility).
+
+### Status colors
+
+Use a status modifier together with the base note or badge class. The status foreground and border use the corresponding theme-aware color, while the background mixes a small amount of that color with the active surface.
+
+| Meaning | Note modifier | Badge modifier | Text utility |
+| --- | --- | --- | --- |
+| Success | `pg-note-success` | `pg-badge-success` | `pg-text-success` |
+| Error | `pg-note-error` | `pg-badge-error` | `pg-text-error` |
+| Warning | `pg-note-warning` | `pg-badge-warning` | `pg-text-warning` |
+| Information | `pg-note-info` | `pg-badge-info` | `pg-text-info` |
+
+``` html
+<div class="pg-stack pg-gap-2">
+  <div class="pg-note pg-note-success">Both records are valid.</div>
+  <div class="pg-note pg-note-warning">One title is missing.</div>
+  <span class="pg-badge pg-badge-error">Invalid document</span>
+  <p class="pg-text-info">Showing rows 1–10.</p>
+</div>
+```
+
+The four color tokens are `--pg-success`, `--pg-error`, `--pg-warning` and `--pg-info`. Use meaningful text for each status; classes provide visual treatment only and do not assign ARIA roles or announce updates. See [Themes and Customization](Themes-and-Customization#colors) and [Accessibility](Accessibility).
 
 ### Preview
 
@@ -98,6 +123,32 @@ The preview container does not generate any visual content by itself:
 ```
 
 Provide the displayed media or output in your application. If a preview is a keyboard-scrollable region, give it an accessible name and a suitable focus target.
+
+### Media preview
+
+Use `pg-preview-media` for one direct image, canvas, SVG or video child that should fit inside a predictable frame. Unlike the general preview, it uses an aspect ratio rather than a fixed minimum height and scales the media with `object-fit: contain`. Set `--pg-preview-media-ratio` on the frame or an ancestor to change the default `8 / 5` ratio.
+
+``` html
+<figure class="pg-stack pg-gap-1" style="max-inline-size: 16rem">
+  <div class="pg-preview-media pg-checkerboard"
+       style="--pg-preview-media-ratio: 2 / 1">
+    <img src="diagram.png" alt="Example diagram with transparent areas">
+  </div>
+  <figcaption>Image preview</figcaption>
+</figure>
+```
+
+Add the optional `pg-checkerboard` utility when transparent areas should be distinguishable from opaque pixels. Its size comes from `--pg-checkerboard-size`; the pattern is removed in forced-colors mode. Omit the class for a solid themed surface.
+
+For an empty state, replace the media with a single placeholder. A textual placeholder can grow beyond the preferred aspect ratio if longer text or increased font size requires it.
+
+``` html
+<div class="pg-preview-media" style="--pg-preview-media-ratio: 2 / 1">
+  <span class="pg-preview-placeholder pg-muted pg-text-sm">No image selected</span>
+</div>
+```
+
+Provide alternative text for informative media and keep interactive controls outside the frame when possible. The component does not choose, decode, upload or render a file by itself. See the [media showcase](https://openpotato.github.io/playground.css/#media-browser).
 
 ## Labels and branding
 
@@ -142,21 +193,21 @@ Inputs, selects, textareas, fieldsets and legends are styled automatically. You 
 </div>
 ```
 
-The [Form Controls](Form-Controls) chapter describes the input types, dropdown variants, content-sized textareas, native validation, help and error text and choice labels.
+The [Form Controls](Form-Controls) chapter describes input types, dropdown variants, code editors, native validation, help and error text, choice descriptions and selection lists. Use ordinary `pg-choice` labels for independent controls, or place them directly inside `pg-selection-list` for full-width rows.
 
 ## Theme switch
 
 The theme switch is a radio-based segmented control. Native radios determine the selected theme when the root element does not have an explicit `data-theme` attribute.
 
 ``` html
-<div class="pg-theme-switch" role="group" aria-label="Color theme">
+<div class="pg-theme-switch" role="radiogroup" aria-label="Color theme">
   <label><input type="radio" name="theme" value="auto" checked>System</label>
   <label><input type="radio" name="theme" value="light">Light</label>
   <label><input type="radio" name="theme" value="dark">Dark</label>
 </div>
 ```
 
-Use one root theme switch per document. The actual radios are visually hidden but remain keyboard-operable. The selected label and focused label receive visible styling.
+Use one root theme switch per document with direct child labels and a radio directly inside each label. The actual radios are visually hidden but remain keyboard-operable. The selected label and focused label receive distinct visible styling. If the browser lacks `:has()`, the switch is hidden and the system theme remains the default.
 
 [Themes and Customization](Themes-and-Customization) explains the exact values, precedence rules and how to force or persist a theme.
 
@@ -538,28 +589,29 @@ Add `pg-popover-anchor` when the popover should appear beside its invoker instea
 
 In supporting browsers, CSS anchor positioning uses the native implicit relationship between the popover and its invoker. It starts from a logical block-end placement and tries alternatives on both axes if space is limited. The CSS also provides a centered fallback position.
 
-The anchored surface uses a viewport-constrained maximum size, and long content can scroll. A browser without the required anchor-positioning features continues to use the centered appearance. The native Popover API itself must be available to open the element.
+The anchored surface uses a viewport-constrained maximum size, and long content can scroll. A browser without the required anchor-positioning features continues to use the centered appearance. The native Popover API itself must be available to open the element. In browsers without the popover-open selector, Playground.css hides unsupported popover surfaces and their declarative invokers.
 
 ### Placement in the document
 
-Keep the outer dialog or popover outside direct-child layout margin resets. Layout selectors such as `pg-stack` reset the block margin of direct children. That can interfere with the automatic margins used to center top-layer surfaces.
-
-A straightforward pattern is to place the overlay near the end of the body and apply any inner layout classes to its contents:
+Native overlays can be placed directly inside a layout container such as `pg-stack`. The library excludes dialogs and popovers from automatic direct-child margin resets, preserving the automatic margins used to center their top-layer surfaces.
 
 ``` html
-<main class="pg-stack">
-  <button type="button" popovertarget="help">Help</button>
-</main>
-
-<div id="help" popover>
-  <div class="pg-stack">
-    <h2>Help</h2>
-    <p>Use the document controls to get started.</p>
+<section class="pg-panel pg-stack">
+  <h2>Document inspector</h2>
+  <div class="pg-actions">
+    <button type="button" popovertarget="help">Help</button>
   </div>
-</div>
+  <div id="help" class="pg-stack" popover
+       role="group" aria-labelledby="help-title">
+    <h3 id="help-title">Help</h3>
+    <p>Use the document controls to get started.</p>
+    <button type="button" class="pg-secondary"
+            popovertarget="help" popovertargetaction="hide">Close</button>
+  </div>
+</section>
 ```
 
-Do not set `display: block` to make a closed overlay appear. Its native open state is deliberately protected.
+Apply layout classes to the overlay or its inner content where appropriate. Avoid overriding the overlay's positioning or automatic margins accidentally with your own styles. Do not set `display: block` to make a closed overlay appear; its native open state is deliberately protected.
 
 ### Motion
 

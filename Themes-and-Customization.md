@@ -1,6 +1,6 @@
 Playground.css uses CSS custom properties, also called design tokens, to centralize the values that determine the appearance of a document. You can change colors, fonts, sizes and spacing without editing the stylesheet or rebuilding its minified version.
 
-The default palette is deliberately neutral. It is suitable for technical tools that should emphasize their content rather than brand-specific decoration.
+The default palette is deliberately neutral, with semantic success, error, warning and information accents. It is suitable for technical tools that should emphasize their content rather than brand-specific decoration.
 
 ## Light and dark themes
 
@@ -62,14 +62,14 @@ A theme boundary changes the effective color scheme, foreground and accent color
 A theme switch is a group of native radio inputs with the values `auto`, `light` and `dark`.
 
 ``` html
-<div class="pg-theme-switch" role="group" aria-label="Color theme">
+<div class="pg-theme-switch" role="radiogroup" aria-label="Color theme">
   <label><input type="radio" name="theme" value="auto" checked>System</label>
   <label><input type="radio" name="theme" value="light">Light</label>
   <label><input type="radio" name="theme" value="dark">Dark</label>
 </div>
 ```
 
-Wrap each radio in its own label, as shown above, to expose the selected and focused styles. Keep these inputs in one radio group. The root element uses `:has()` to detect the checked light or dark control. Selecting System allows the automatic color scheme to apply.
+Place each radio directly inside its label, and each label directly inside the switch, as shown above, to expose the selected and focused styles. Keep these inputs in one radio group. The root element uses `:has()` to detect the checked light or dark control. Selecting System allows the automatic color scheme to apply. The actual radios are visually hidden; the labels expose selection and focus. If `:has()` is unavailable, the switch is hidden and the system preference remains active.
 
 **Important:** Leave the root element's `data-theme` attribute unset when using this CSS-only mechanism. An explicit attribute value, including `auto`, takes precedence and disables the automatic radio-based root selection. Use only one controlling switch per document.
 
@@ -133,7 +133,8 @@ Some tokens are aliases of other tokens. An alias can already have been resolved
 .custom-accent {
   --pg-accent: light-dark(#164eaa, #a9c7ff);
   --pg-on-accent: light-dark(#ffffff, #142548);
-  --pg-invalid: var(--pg-accent);
+  --pg-error: light-dark(#a51d24, #ffb4b4);
+  --pg-invalid: var(--pg-error);
 }
 ```
 
@@ -141,7 +142,7 @@ The same principle applies to `--pg-link` and `--pg-text`, or to `--pg-space` an
 
 ## Token reference
 
-The following tables list the root defaults in Playground.css v0.3.1. A custom property name starts with two hyphens; use `var(--pg-name)` when referencing it in a CSS declaration.
+The following tables list the root defaults in Playground.css v0.0.3. A custom property name starts with two hyphens; use `var(--pg-name)` when referencing it in a CSS declaration.
 
 ### Typography
 
@@ -169,7 +170,11 @@ Token | Light | Dark | Purpose
 `--pg-on-accent` | `#ffffff` | `#141414` | Foreground on the accent.
 `--pg-link` | `var(--pg-text)` | `var(--pg-text)` | Link foreground.
 `--pg-focus` | `#555555` | `#dddddd` | Keyboard focus indicator.
-`--pg-invalid` | `var(--pg-accent)` | `var(--pg-accent)` | Invalid field accent.
+`--pg-success` | `#216b4b` | `#86dcb6` | Success foreground and status accent.
+`--pg-error` | `#b12835` | `#ffa0a9` | Error foreground and status accent.
+`--pg-warning` | `#805400` | `#ffd28b` | Warning foreground and status accent.
+`--pg-info` | `#1d5e9f` | `#9ecaff` | Information foreground and status accent.
+`--pg-invalid` | `var(--pg-error)` | `var(--pg-error)` | Invalid field accent.
 
 The foreground and background pairs must remain legible when overridden. For example, changing `--pg-accent` to a light yellow without also considering `--pg-on-accent` can make button text unreadable.
 
@@ -200,6 +205,9 @@ Token | Default | Purpose
 `--pg-grid-min` | `19rem` | Preferred minimum column size for grid.
 `--pg-split-min` | `22rem` | Preferred minimum column size for split.
 `--pg-form-grid-min` | `12rem` | Preferred minimum column size for form grid.
+`--pg-stat-grid-min` | `8rem` | Preferred minimum column size for statistics grid.
+`--pg-master-detail-master-min` | `16rem` | Preferred flex basis of the master pane.
+`--pg-master-detail-detail-min` | `32rem` | Preferred flex basis of the detail pane.
 
 For example, set `--pg-grid-min: 15rem` to allow a grid of compact cards to fit more items in the same space. This is a preferred minimum, not a forced minimum for screens that cannot accommodate it.
 
@@ -214,6 +222,20 @@ Token | Default | Purpose
 `--pg-shadow` | `0 1px 2px light-dark(rgb(0 0 0 / 0.05), rgb(0 0 0 / 0.25))` | Subtle surface shadow.
 
 The control height token is a minimum for relevant controls; long labels, multiline content and the user's text settings can affect actual dimensions.
+
+### Media and code panes
+
+Token | Default | Purpose
+----- | ------- | -------
+`--pg-preview-media-ratio` | `8 / 5` | Preferred aspect ratio of media preview frames.
+`--pg-checkerboard-size` | `1.25rem` | Repeat size of the transparency checkerboard.
+`--pg-code-block-size` | `clamp(16rem, 45dvh, 24rem)` | Shared initial block size of code editor and bounded code output.
+`--pg-code-output-min-size` | `7rem` | Minimum block size of auto-height code output.
+`--pg-code-output-max-size` | `24rem` | Maximum block size of auto-height code output.
+`--pg-code-font-size` | `1rem` | Font size of code panes.
+`--pg-code-line-height` | `1.6` | Line-height multiplier of code panes.
+
+A text placeholder in a media frame may grow beyond its preferred ratio to preserve readability. The code editor remains resizable; auto-height output grows to its maximum size and then scrolls.
 
 ### Motion
 

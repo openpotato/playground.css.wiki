@@ -23,7 +23,7 @@ This example requires no JavaScript. It uses native text content, a toolbar, a r
   <header class="pg-stack pg-gap-2">
     <div class="pg-toolbar">
       <h1>Developer reference</h1>
-      <div class="pg-theme-switch" role="group" aria-label="Color theme">
+      <div class="pg-theme-switch" role="radiogroup" aria-label="Color theme">
         <label><input type="radio" name="theme" value="auto" checked>System</label>
         <label><input type="radio" name="theme" value="light">Light</label>
         <label><input type="radio" name="theme" value="dark">Dark</label>
@@ -94,11 +94,11 @@ The document illustrates the idea of using the Foundation layer automatically an
 
 Resize the browser window and switch between light and dark themes. Notice that the cards reflow without application code or fixed viewport breakpoints.
 
-## A working JSON formatter
+## A working JSON formatter (optional application JavaScript)
 
 A common developer playground presents an input and the corresponding result next to one another. The responsive split layout is useful for this purpose.
 
-The following complete example accepts a JSON string and formats it on form submission. Processing happens locally using the browser's built-in JSON API.
+The following complete example accepts a JSON string and formats it on form submission. Processing happens locally using application JavaScript and the browser's built-in JSON API. The stylesheet and the JavaScript-free showcase do not perform this processing.
 
 ``` html
 <!doctype html>
@@ -118,13 +118,13 @@ The following complete example accepts a JSON string and formats it on form subm
   </header>
 
   <main id="main-content" class="pg-stack" tabindex="-1">
-    <div class="pg-split">
+    <div class="pg-split" style="--pg-code-block-size: 16rem">
       <form id="formatter" class="pg-panel pg-stack">
         <h2>Input</h2>
 
         <div class="pg-field">
           <label for="source">JSON source</label>
-          <textarea id="source" name="source" class="pg-mono"
+          <textarea id="source" name="source" class="pg-code-editor"
                     rows="8" required
                     aria-describedby="source-help source-error">{"name":"Playground.css","active":true}</textarea>
           <p id="source-help" class="pg-field-help">Enter valid JSON.</p>
@@ -147,7 +147,8 @@ The following complete example accepts a JSON string and formats it on form subm
 
       <section class="pg-panel pg-stack" aria-labelledby="output-heading">
         <h2 id="output-heading">Output</h2>
-        <pre tabindex="0" aria-label="Formatted JSON"><code id="output"></code></pre>
+        <pre class="pg-code-output" tabindex="0" role="group"
+             aria-label="Formatted JSON"><code id="output"></code></pre>
         <p id="status" role="status">Ready to format JSON.</p>
       </section>
     </div>
@@ -218,13 +219,32 @@ The JavaScript parses the source text using `JSON.parse()` and formats the resul
 
 Invalid JSON sets the field's accessible invalid state, reveals its associated error message, and returns focus to the input. Editing or resetting the form clears the old output, preventing stale results from being mistaken for current results.
 
-The status element announces a short processing summary. The output itself remains separate, readable and scrollable when necessary.
+The status element announces a short processing summary. The output itself remains separate, readable and scrollable when necessary. The editor and output use the shared code-block size token; these styles do not depend on the formatter logic.
 
 This small example demonstrates the UI pattern rather than a production-grade streaming JSON processor. Large inputs can block the main thread and consume memory; larger applications should consider input limits, cancellation and worker-based processing.
 
 ## An options panel with a native dialog
 
-Native dialogs are useful for short, focused decisions or additional tool settings. This fragment can be placed inside the main landmark of a document that already loads Playground.css.
+Native dialogs are useful for short, focused decisions or additional tool settings. This JavaScript-free fragment can be placed inside a stack or other layout container in a document that already loads Playground.css. It requires the browser’s native declarative dialog commands.
+
+``` html
+<div class="pg-stack">
+  <div class="pg-actions">
+    <button type="button" commandfor="native-settings" command="show-modal">Options</button>
+  </div>
+  <dialog id="native-settings" aria-labelledby="native-settings-title">
+    <form method="dialog" class="pg-stack">
+      <h2 id="native-settings-title">Formatting options</h2>
+      <label class="pg-choice">
+        <input type="checkbox" checked> Preserve whitespace
+      </label>
+      <button type="submit" class="pg-secondary">Close</button>
+    </form>
+  </dialog>
+</div>
+```
+
+When an application must distinguish committed settings from draft changes, it can use its own optional JavaScript, as the following example demonstrates.
 
 ``` html
 <button id="open-settings" type="button" class="pg-secondary">Options</button>
@@ -270,6 +290,50 @@ The opener invokes the native modal dialog method. The dialog's form closes it r
 
 You can also use declarative dialog commands in supporting browsers; see [Components](Components).
 
+## Native output choices without JavaScript
+
+A native form can group single and multiple choices using the same full-width selection list appearance. A reset button restores their original HTML defaults. This example does not need application scripting.
+
+``` html
+<form class="pg-panel pg-stack">
+  <h2>Output options</h2>
+  <div class="pg-grid" style="--pg-grid-min: 14rem">
+    <fieldset>
+      <legend>Format (single selection)</legend>
+      <div class="pg-selection-list">
+        <label class="pg-choice">
+          <input type="radio" name="format" value="xml" checked
+                 aria-labelledby="format-title" aria-describedby="format-help">
+          <span class="pg-choice-content">
+            <span id="format-title">XML</span>
+            <span class="pg-choice-description" id="format-help">Structured markup</span>
+          </span>
+        </label>
+        <label class="pg-choice">
+          <input type="radio" name="format" value="json"> JSON
+        </label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Include in output (multiple selection)</legend>
+      <div class="pg-selection-list">
+        <label class="pg-choice">
+          <input type="checkbox" name="include" value="elements" checked> Elements
+        </label>
+        <label class="pg-choice">
+          <input type="checkbox" name="include" value="attributes"> Attributes
+        </label>
+      </div>
+    </fieldset>
+  </div>
+  <div class="pg-actions">
+    <button type="reset" class="pg-secondary">Reset options</button>
+  </div>
+</form>
+```
+
+The native controls own their selected state. Use [Form Controls](Form-Controls#selection-lists) to add descriptions or arrange choices without a selection-list container.
+
 ## A data inspection panel
 
 Tables are useful for structured metadata. A stack groups the heading, table and status, while compact, striped and numeric styles make the data easier to scan.
@@ -298,11 +362,32 @@ Tables are useful for structured metadata. A stack groups the heading, table and
       </tbody>
     </table>
   </div>
-  <p class="pg-muted">Processing completed.</p>
+  <p class="pg-note pg-note-success">Processing completed.</p>
 </section>
 ```
 
 The data here is static. A real application would generate rows using DOM operations and update the status after processing. Keep the table's native headers, caption and cell structure when inserting dynamic data.
+
+For a compact summary instead of a table, use a statistics grid:
+
+``` html
+<dl class="pg-stat-grid">
+  <div>
+    <dt>Elements</dt>
+    <dd>24</dd>
+  </div>
+  <div>
+    <dt>Attributes</dt>
+    <dd>16</dd>
+  </div>
+  <div>
+    <dt>Encoding</dt>
+    <dd>UTF-8</dd>
+  </div>
+</dl>
+```
+
+See [Layout](Layout#statistics-grid) for the responsive description-list pattern.
 
 ## Common mistakes and troubleshooting
 
@@ -315,7 +400,8 @@ A theme switch does not change the page theme. | Check the radio values, shared 
 A dialog does not open. | Invoke a native dialog method or a supported declarative command, rather than altering display.
 A popover appears in the center. | Check the `pg-popover-anchor` class on the popover and the browser's anchor-positioning support.
 A field's label is not connected. | Ensure the label's `for` value exactly matches the unique control ID.
-A long result stretches the page. | Use a constrained scroll wrapper and allow nested grid or flex items to shrink.
+A long result stretches the page. | Use a bounded code output or constrained scroll wrapper and allow grid or flex items to shrink.
+A selection list does not change state. | Use direct child labels with native radios or checkboxes; a button with `aria-pressed` requires application-managed state.
 A utility does not override an application style. | Inspect the cascade; normal unlayered author CSS takes precedence over layered styles.
 A custom palette has poor contrast. | Check foreground/background token pairs, including both themes and system display preferences.
 

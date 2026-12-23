@@ -79,7 +79,7 @@ Native attributes provide useful constraints:
 </div>
 ```
 
-The visible date or time picker may differ by device or locale. The value is obtained through the ordinary HTML control APIs.
+The visible date or time picker may differ by device or locale. The value is obtained through the ordinary HTML control APIs. The stylesheet includes a WebKit-specific sizing adjustment for date/time-family inputs on iOS, removing their button-style appearance while preserving the native picker. Verify actual iPhone Safari behavior on your target devices.
 
 ### Search input
 
@@ -135,6 +135,36 @@ A browser without field-sizing support uses the standard textarea behavior and t
 
 The autosize class does not read or process textarea contents with JavaScript.
 
+### Bounded code editor and output
+
+Use `textarea.pg-code-editor` for editable source text and `pre.pg-code-output` for read-only formatted output. They share the default block size, monospace font, line height and whitespace handling. Long lines scroll instead of expanding the page.
+
+``` html
+<div class="pg-split" style="--pg-code-block-size: 13rem">
+  <div class="pg-field">
+    <label for="code-source">XML source</label>
+    <textarea id="code-source" name="source" class="pg-code-editor"
+              spellcheck="false" autocapitalize="off">&lt;library/&gt;</textarea>
+  </div>
+  <div class="pg-field">
+    <h3 id="code-result-heading" class="pg-text-sm">Sample output</h3>
+    <pre class="pg-code-output" tabindex="0" role="group"
+         aria-labelledby="code-result-heading"><samp>Root: library</samp></pre>
+  </div>
+</div>
+```
+
+The default shared size is `--pg-code-block-size: clamp(16rem, 45dvh, 24rem)`. Use a scoped override for a larger or smaller pair. A code editor remains a vertically resizable native textarea with a minimum block size of `4rem`.
+
+Use `pre.pg-code-output-auto` when output should grow with its contents between `--pg-code-output-min-size` (default `7rem`) and `--pg-code-output-max-size` (default `24rem`), then scroll.
+
+``` html
+<pre class="pg-code-output-auto" tabindex="0" role="group"
+     aria-label="Sample JSON output"><code>{ "elements": 3 }</code></pre>
+```
+
+Customize code text with `--pg-code-font-size` and `--pg-code-line-height`. For focusable scrolling output, provide a meaningful accessible name. These classes style source and result areas; they do not parse, format or highlight code, or connect an editor to its output.
+
 ## Select controls
 
 Use a native `select` when a user should choose one or more options from a predefined set.
@@ -175,7 +205,7 @@ Use `pg-select-custom` to opt into styling the native customizable picker when t
 
 The enhanced dropdown uses `appearance: base-select`, the native picker pseudo-element and a customized picker icon. Its picker uses the theme's control border, surface, foreground, radius and shadow. The selected option is visually emphasized.
 
-Playground.css v0.3.1 uses the same embedded SVG chevron for both traditional and enhanced dropdowns through `::picker-icon`.
+The enhanced dropdown uses the same embedded SVG chevron as the traditional dropdown through `::picker-icon`.
 
 The enhancement is activated only when the browser supports the base-select appearance, the select picker and the picker icon, and forced-colors mode is not active.
 
@@ -261,6 +291,75 @@ Radios that participate in the same group share a name; give each a distinct val
 
 Group related choices using a fieldset instead of presenting unrelated labels without context. Use the Layout layer to arrange them vertically with `pg-stack` or horizontally with `pg-inline`.
 
+### Optional secondary descriptions
+
+The reusable `pg-choice-content` wrapper aligns the title and optional `pg-choice-description` beside a visible native indicator. The same choice markup works with radio buttons and checkboxes, with or without a surrounding selection list.
+
+``` html
+<label class="pg-choice">
+  <input type="checkbox" name="preserveWhitespace" checked
+         aria-labelledby="whitespace-label" aria-describedby="whitespace-description">
+  <span class="pg-choice-content">
+    <span id="whitespace-label">Preserve whitespace</span>
+    <span id="whitespace-description" class="pg-choice-description">
+      Keep the original spacing.
+    </span>
+  </span>
+</label>
+```
+
+For short labels without a description, use the simple wrapping-label pattern above. Where a longer secondary explanation is useful, the explicit ARIA references distinguish the accessible name from the accessible description. Use unique IDs for each choice.
+
+### Selection lists
+
+Add `pg-selection-list` to a container for grouped, full-width rows with hover feedback and a theme-aware selected background. Keep the semantic group in a surrounding fieldset and legend. The direct children are labels or application-managed buttons, not numbered or bulleted list items.
+
+Single selection uses shared radio names:
+
+``` html
+<fieldset>
+  <legend>Output format</legend>
+  <div class="pg-selection-list">
+    <label class="pg-choice">
+      <input type="radio" name="format" value="xml" checked
+             aria-labelledby="xml-label" aria-describedby="xml-description">
+      <span class="pg-choice-content">
+        <span id="xml-label">XML</span>
+        <span id="xml-description" class="pg-choice-description">Structured markup</span>
+      </span>
+    </label>
+    <label class="pg-choice">
+      <input type="radio" name="format" value="json"> JSON
+    </label>
+  </div>
+</fieldset>
+```
+
+For multiple selection, use independent native checkboxes:
+
+``` html
+<fieldset>
+  <legend>Include in output</legend>
+  <div class="pg-selection-list">
+    <label class="pg-choice">
+      <input type="checkbox" name="include" value="elements" checked> Element names
+    </label>
+    <label class="pg-choice">
+      <input type="checkbox" name="include" value="attributes"> Attributes
+    </label>
+    <label class="pg-choice">
+      <input type="checkbox" name="include" value="external" disabled> External entities
+    </label>
+  </div>
+</fieldset>
+```
+
+The entire label row activates the native control. Checked state, keyboard behavior, form values, disabled states and native form reset require no JavaScript. Visible radio and checkbox indicators distinguish the two modes even when background colors are unavailable. The extra focus outline follows `:focus-visible`, rather than appearing on ordinary mouse or touch selections.
+
+For application-managed selection, direct child native buttons with `aria-pressed="true"` or `aria-pressed="false"` receive an additional checked treatment. The application must update that state; a button alone does not provide native radio or checkbox behavior. Use native choices whenever they express the intended semantics.
+
+See the [selection-list showcase](https://openpotato.github.io/playground.css/#selection-lists).
+
 ## Specialized controls
 
 ### Range input
@@ -333,7 +432,7 @@ The two states have different meanings:
 
 Not all input types support read-only behavior. A select, for example, cannot be made read-only with the `readonly` attribute.
 
-Disable all related controls using a disabled fieldset if appropriate. Use the actual native attributes; a muted color or reduced opacity alone is not sufficient.
+Disable related controls using a disabled fieldset if appropriate. Native controls inside the fieldset are disabled except for those in its first legend. Use actual native attributes; a muted color or reduced opacity alone is not sufficient.
 
 ## Help and validation
 
@@ -394,7 +493,7 @@ The library supplies a dashed border for the invalid state and emphasized error 
 
 When the user corrects the value, update the invalid state and error message together. Remove or change the error reference when it no longer applies. For dynamic, important feedback, use an appropriate status or alert pattern, see [Accessibility](Accessibility).
 
-The default invalid color is neutral because the library uses a monochrome theme; the textual error and dashed border provide additional cues. You can customize the invalid color with `--pg-invalid`, but do not rely on color alone.
+The default invalid accent is the theme-aware error token `--pg-error`, referenced by `--pg-invalid`. The textual error and dashed border provide additional cues; do not rely on color alone.
 
 ## Native form submission and reset
 

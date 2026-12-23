@@ -49,12 +49,14 @@ Class | Purpose
 `pg-actions` | Horizontal, wrapping actions aligned to the start.
 `pg-grid` | Automatically sized columns for collections of items.
 `pg-split` | Responsive arrangement for larger sections, commonly input and output.
+`pg-master-detail` | Responsive narrow master pane with a wider detail pane.
+`pg-stat-grid` | Responsive description-list columns for short statistics or metadata.
 `pg-form-grid` | Responsive columns with smaller minimum sizes for fields.
 `pg-center` | Grid alignment that centers children in both directions.
 `pg-field` | Compact group containing a label, control and supporting text.
 `pg-scroll` | Scrollable wrapper for content that might exceed its available space.
 
-Several layouts remove the default vertical margins of direct children so that the layout's gap is responsible for spacing. A heading inside a nested element still has its ordinary typography and margins unless that element is itself a layout container.
+Several layouts remove the default vertical margins of direct children so that the layout's gap is responsible for spacing. Dialogs and popovers are excluded so their own top-layer margins and positioning are preserved. A heading inside a nested element still has its ordinary typography and margins unless that element is itself a layout container.
 
 ## Flex layouts
 
@@ -187,6 +189,60 @@ A split layout uses a larger preferred minimum width of `22rem`. It is particula
 ```
 
 The class is designed for larger items, but does not enforce exactly two columns. For the common two-pane pattern, give it two direct children. The transition to a single column depends on the available width, preferred column width and gap, not on a specific device size.
+
+### Master–detail layout
+
+Use `pg-master-detail` when the first pane should be more compact than the detail pane. The layout uses wrapping Flexbox with different preferred minimum sizes and grow factors; both panes can grow to occupy an entire row on narrow screens.
+
+``` html
+<div class="pg-master-detail">
+  <section class="pg-panel pg-stack">
+    <h2>Items</h2>
+    <fieldset>
+      <legend>Output format</legend>
+      <div class="pg-selection-list">
+        <label class="pg-choice">
+          <input type="radio" name="format" value="xml" checked> XML
+        </label>
+        <label class="pg-choice">
+          <input type="radio" name="format" value="json"> JSON
+        </label>
+      </div>
+    </fieldset>
+  </section>
+  <section class="pg-panel pg-stack">
+    <h2>Details</h2>
+    <p>Static example details.</p>
+  </section>
+</div>
+```
+
+The first ordinary pane has a preferred basis of `--pg-master-detail-master-min` (default `16rem`) and grow factor 1. Subsequent ordinary panes have a preferred basis of `--pg-master-detail-detail-min` (default `32rem`) and grow factor 2. Prefer two panes for a conventional master–detail view. Configure these tokens on the container to suit its available space.
+
+This is only a layout. Selecting an item does not populate the detail pane; supply data yourself or compose the radio-based tabs pattern where the available alternatives are static.
+
+### Statistics grid
+
+Use `pg-stat-grid` on a description list with each term and value wrapped in its own direct-child `div`. The grid makes as many columns as fit without separating a term from its value.
+
+``` html
+<dl class="pg-stat-grid">
+  <div>
+    <dt>Elements</dt>
+    <dd>3</dd>
+  </div>
+  <div>
+    <dt>Attributes</dt>
+    <dd>2</dd>
+  </div>
+  <div>
+    <dt>Encoding</dt>
+    <dd>UTF-8</dd>
+  </div>
+</dl>
+```
+
+The preferred minimum column width is `--pg-stat-grid-min` (default `8rem`). Terms use smaller muted text; values are emphasized and use tabular figures when available. Choose a table instead when the data has meaningful rows and columns.
 
 ### Form grid
 
