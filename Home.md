@@ -42,7 +42,7 @@ Open `index.html` in your browser. The stylesheet does not require an installati
 For a published release, use a versioned [jsDelivr](https://www.jsdelivr.com/) URL:
 
 ``` html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/openpotato/playground.css@v0.0.3/playground.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/openpotato/playground.css@v0.0.4/playground.min.css">
 ```
 
 Replace the tag with the desired published version. Pin a specific release so that later commits do not unexpectedly change your application's appearance.
